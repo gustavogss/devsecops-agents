@@ -1,0 +1,204 @@
+name: Pipeline DevSecOps — Segurança e Observabilidade
+
+"on":
+  workflow_call:
+    inputs:
+      config-path:
+        type: string
+        default: devsecops.yaml
+      target-path:
+        type: string
+        default: .
+      framework-path:
+        type: string
+        default: .devsecops-agents
+      deploy-development:
+        description: Executar o target 02 DEVELOPMENT
+        type: boolean
+        default: false
+      deploy-homologation:
+        description: Executar o target 03 HOMOLOGATION (DAST autorizado)
+        type: boolean
+        default: false
+      release-production:
+        description: Executar o target 04 PRODUCTION (environment protegido)
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      deploy-development:
+        type: boolean
+        default: false
+      deploy-homologation:
+        type: boolean
+        default: false
+      release-production:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------- 01 - BUILD
+  build-sast:
+    name: "01 BUILD · SAST"
+    uses: ./.github/workflows/security-sast.yml
+    with:
+      config-path: ${{ inputs.config-path || 'devsecops.yaml' }}
+      target-path: ${{ inputs.target-path || '.' }}
+      framework-path: ${{ inputs.framework-path || '.devsecops-agents' }}
+  build-sca:
+    name: "01 BUILD · SCA"
+    uses: ./.github/workflows/security-sca.yml
+    with:
+      config-path: ${{ inputs.config-path || 'devsecops.yaml' }}
+      target-path: ${{ inputs.target-path || '.' }}
+      framework-path: ${{ inputs.framework-path || '.devsecops-agents' }}
+  build-secrets:
+    name: "01 BUILD · Secret Scanning"
+    uses: ./.github/workflows/security-secrets.yml
+    with:
+      config-path: ${{ inputs.config-path || 'devsecops.yaml' }}
+      target-path: ${{ inputs.target-path || '.' }}
+      framework-path: ${{ inputs.framework-path || '.devsecops-agents' }}
+  build-container:
+    name: "01 BUILD · Container Security"
+    uses: ./.github/workflows/security-container.yml
+    with:
+      config-path: ${{ inputs.config-path || 'devsecops.yaml' }}
+      target-path: ${{ inputs.target-path || '.' }}
+      framework-path: ${{ inputs.framework-path || '.devsecops-agents' }}
+  build-iac:
+    name: "01 BUILD · IaC Security"
+    uses: ./.github/workflows/security-iac.yml
+    with:
+      config-path: ${{ inputs.config-path || 'devsecops.yaml' }}
+      target-path: ${{ inputs.target-path || '.' }}
+      framework-path: ${{ inputs.framework-path || '.devsecops-agents' }}
+  build-quality-gate:
+    name: "01 BUILD · Triagem + Quality Gate"
+    needs: [build-sast, build-sca, build-secrets, build-container, build-iac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar framework
+        run: pip install ./"${{ inputs.framework-path || '.devsecops-agents' }}"
+      - name: Pipeline de segurança com gate determinístico
+        run: |
+          devsecops-agents run security \
+            --config "${{ inputs.config-path || 'devsecops.yaml' }}" \
+            --target "${{ inputs.target-path || '.' }}" \
+            --output reports/build --fail-on-gate
+      - name: Publicar relatórios e evidências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: reports/build/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  # ---------------------------------------------------- 02 - DEVELOPMENT
+  development:
+    name: "02 DEVELOPMENT · Deploy + testes + health checks"
+    needs: build-quality-gate
+    if: inputs.deploy-development
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy de desenvolvimento (substituir pelo deploy do projeto)
+        run: echo "Configure aqui o deploy do ambiente de desenvolvimento."
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar framework
+        run: pip install ./"${{ inputs.framework-path || '.devsecops-agents' }}"
+      - name: Health checks e observabilidade inicial
+        run: |
+          devsecops-agents run availability \
+            --config "${{ inputs.config-path || 'devsecops.yaml' }}" \
+            --output reports/development
+      - name: Publicar relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: development-reports
+          path: reports/development/
+          if-no-files-found: ignore
+
+  # --------------------------------------------------- 03 - HOMOLOGATION
+  homologation-dast:
+    name: "03 HOMOLOGATION · DAST"
+    needs: build-quality-gate
+    if: inputs.deploy-homologation
+    uses: ./.github/workflows/security-dast.yml
+    with:
+      config-path: ${{ inputs.config-path || 'devsecops.yaml' }}
+      target-path: ${{ inputs.target-path || '.' }}
+      framework-path: ${{ inputs.framework-path || '.devsecops-agents' }}
+  homologation-audit:
+    name: "03 HOMOLOGATION · Auditoria + Performance + Observabilidade"
+    needs: build-quality-gate
+    if: inputs.deploy-homologation
+    runs-on: ubuntu-latest
+    environment: homologation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar framework
+        run: pip install ./"${{ inputs.framework-path || '.devsecops-agents' }}"
+      - name: Auditoria consolidada (segurança + observabilidade)
+        run: |
+          devsecops-agents run pipeline \
+            --config "${{ inputs.config-path || 'devsecops.yaml' }}" \
+            --target "${{ inputs.target-path || '.' }}" \
+            --output reports/homologation --fail-on-gate
+      - name: Publicar relatório consolidado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homologation-reports
+          path: reports/homologation/
+          if-no-files-found: ignore
+          retention-days: 90
+
+  # ----------------------------------------------------- 04 - PRODUCTION
+  production:
+    name: "04 PRODUCTION · Liberação controlada + monitoramento"
+    needs: [build-quality-gate, homologation-audit]
+    if: inputs.release-production
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberação controlada (substituir pelo deploy do projeto)
+        run: echo "Configure aqui o deploy de produção com aprovação do environment."
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar framework
+        run: pip install ./"${{ inputs.framework-path || '.devsecops-agents' }}"
+      - name: Health checks, monitoramento e coleta de evidências
+        run: |
+          devsecops-agents run observability \
+            --config "${{ inputs.config-path || 'devsecops.yaml' }}" \
+            --output reports/production
+      - name: Publicar evidências de produção
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-reports
+          path: reports/production/
+          if-no-files-found: ignore
+          retention-days: 90

@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Ambiente e segredos — nunca versionar
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*service-account*.json
+credentials.json
+*.pem
+*.key
+*.p12
+.sentryclirc
+sentry.properties
+.env.sentry-build-plugin
+
+# Relatórios e evidências geradas localmente
+reports/*
+!reports/.gitkeep
+evidence/
+*.sarif
+
+# Ferramentas
+.trivy/
+.zap/
+dependency-check-report.*

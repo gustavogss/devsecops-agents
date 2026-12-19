@@ -1,0 +1,10 @@
+# Policy de produção: mais rigorosa que a padrão.
+policy:
+  name: production
+  block_severities: [CRITICAL, HIGH, MEDIUM]
+  block_classifications: [CONFIRMED, NEEDS_REVIEW]
+  require_false_positive_justification: true
+  accepted_risk_requires_approval: true
+  max_cvss: 7.0
+  max_findings_by_severity:
+    LOW: 20

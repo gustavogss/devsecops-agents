@@ -1,0 +1,10 @@
+# Policy padrão do quality gate (determinística; a IA não altera critérios).
+policy:
+  name: default
+  block_severities: [CRITICAL, HIGH]
+  block_classifications: [CONFIRMED, NEEDS_REVIEW]
+  require_false_positive_justification: true
+  accepted_risk_requires_approval: true
+  max_cvss: 9.0
+  max_findings_by_severity:
+    MEDIUM: 50

@@ -1,0 +1,101 @@
+# Configuração de exemplo — copie para devsecops.yaml e ajuste.
+# Segredos NUNCA vão aqui: use token_env apontando para variável de
+# ambiente ou CI secret (veja .env.example).
+project:
+  name: meu-projeto
+  target_path: .
+  environment: development
+
+timeout_seconds: 300
+output_dir: reports
+
+# Alvos autorizados para DAST (URL ou host). Sem registro aqui, o DAST
+# é bloqueado. Nunca autorize produção sem aprovação formal.
+authorized_targets:
+  - http://localhost:8080
+
+integrations:
+  semgrep:
+    enabled: true
+    options:
+      binary: semgrep        # ou opengrep
+      rules: auto            # regras próprias: caminho para YAML local
+  bandit:
+    enabled: true
+  ruff:
+    enabled: true
+  pip-audit:
+    enabled: true
+    options:
+      requirements: requirements.txt
+  dependency-check:
+    enabled: false
+    options:
+      report_path: dependency-check-report.json
+  trivy:
+    enabled: false
+    options:
+      image: minha-imagem:latest
+  gitleaks:
+    enabled: false
+  checkov:
+    enabled: false
+  hadolint:
+    enabled: false
+  zap:
+    enabled: false
+    endpoint: http://localhost:8090
+    token_env: ZAP_API_KEY
+    options:
+      target_url: http://localhost:8080
+      active_scan: false
+  sonarqube:
+    enabled: false
+    endpoint: http://localhost:9000
+    token_env: SONARQUBE_TOKEN
+    options:
+      project_key: meu-projeto
+  defectdojo:
+    enabled: false
+    endpoint: http://localhost:8081
+    token_env: DEFECTDOJO_TOKEN
+  prometheus:
+    enabled: false
+    endpoint: http://localhost:9090
+  grafana:
+    enabled: false
+    endpoint: http://localhost:3000
+    token_env: GRAFANA_TOKEN
+  loki:
+    enabled: false
+    endpoint: http://localhost:3100
+    options:
+      logql: '{job="minha-app"}'
+  jaeger:
+    enabled: false
+    endpoint: http://localhost:16686
+    options:
+      service: minha-app
+  alertmanager:
+    enabled: false
+    endpoint: http://localhost:9093
+
+observability:
+  prometheus_url: http://localhost:9090
+  loki_url: http://localhost:3100
+  jaeger_url: http://localhost:16686
+  alertmanager_url: http://localhost:9093
+  grafana_url: http://localhost:3000
+  health_urls:
+    - http://localhost:8080/health
+  latency_p95_threshold_seconds: 1.0
+  error_rate_threshold: 0.05
+  cpu_threshold: 0.85
+  memory_threshold: 0.85
+
+policy:
+  name: default
+  block_severities: [CRITICAL, HIGH]
+  block_classifications: [CONFIRMED, NEEDS_REVIEW]
+  require_false_positive_justification: true
+  accepted_risk_requires_approval: true

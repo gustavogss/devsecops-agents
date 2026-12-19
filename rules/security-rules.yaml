@@ -1,0 +1,67 @@
+# Regras técnicas e operacionais do módulo (versionadas e verificáveis).
+version: 1
+rules:
+  - id: secure-by-design
+    title: Secure by Design
+    description: Segurança desde o desenho; threat modeling em mudanças estruturais.
+    enforcement: review
+  - id: least-privilege
+    title: Least Privilege
+    description: Agentes e workflows com o mínimo de permissões (contents read por padrão).
+    enforcement: policy
+  - id: defense-in-depth
+    title: Defense in Depth
+    description: SAST, SCA, secrets, container, IaC e DAST como camadas independentes.
+    enforcement: pipeline
+  - id: zero-trust
+    title: Zero Trust (quando aplicável)
+    description: Autenticar/autorizar toda chamada; API exige token; DAST exige autorização.
+    enforcement: policy
+  - id: owasp-top-10
+    title: OWASP Top 10 (edição vigente)
+    description: Mapear achados para categorias OWASP e CWE.
+    enforcement: triage
+  - id: owasp-api-top-10
+    title: OWASP API Security Top 10
+    description: Autenticação, autorização por objeto, exposição excessiva e rate limit.
+    enforcement: api-security-agent
+  - id: cwe-cve-cvss
+    title: CWE, CVE e CVSS
+    description: Todo achado relevante carrega CWE/CVE/CVSS quando aplicável.
+    enforcement: contracts
+  - id: owasp-samm
+    title: OWASP SAMM (quando aplicável)
+    description: Maturidade de AppSec avaliada por práticas, não só por ferramentas.
+    enforcement: audit
+  - id: dependency-security
+    title: Segurança de dependências
+    description: SCA no CI, Dependabot semanal, versões fixadas e revisão de licenças.
+    enforcement: pipeline
+  - id: secret-protection
+    title: Proteção de secrets
+    description: Segredos só em CI secrets/cofre; scanning no CI; rotação ao vazar.
+    enforcement: pipeline
+  - id: container-security
+    title: Segurança de containers
+    description: Usuário não-root, base fixada, scan de imagem, sem segredo na imagem.
+    enforcement: pipeline
+  - id: infrastructure-security
+    title: Segurança de infraestrutura
+    description: IaC revisada por Checkov/Trivy; sem ingress aberto indevido.
+    enforcement: pipeline
+  - id: audit-traceability
+    title: Rastreabilidade de auditoria
+    description: Evidências com hash SHA-256, decisões e exceções registradas.
+    enforcement: evidence-manager
+  - id: data-protection-lgpd
+    title: Proteção de dados (LGPD)
+    description: Minimização, sanitização de logs/evidências, sem PII desnecessária.
+    enforcement: sanitization
+  - id: human-approval
+    title: Aprovação humana para ações críticas
+    description: Produção, risco aceito e DAST exigem aprovação humana registrada.
+    enforcement: policy
+  - id: no-self-approval
+    title: Sem autoaprovação por agentes
+    description: Agente recomenda; humano aprova; Policy Engine decide o gate.
+    enforcement: policy

@@ -1,0 +1,1 @@
+"""Integração dependency_check."""
