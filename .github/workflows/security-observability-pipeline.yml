@@ -99,7 +99,7 @@ jobs:
             --output reports/build --fail-on-gate
       - name: Publicar relatórios e evidências
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-reports
           path: reports/build/
@@ -129,7 +129,7 @@ jobs:
             --output reports/development
       - name: Publicar relatórios
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: development-reports
           path: reports/development/
@@ -166,7 +166,7 @@ jobs:
             --output reports/homologation --fail-on-gate
       - name: Publicar relatório consolidado
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: homologation-reports
           path: reports/homologation/
@@ -196,7 +196,7 @@ jobs:
             --output reports/production
       - name: Publicar evidências de produção
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-reports
           path: reports/production/
