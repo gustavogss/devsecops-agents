@@ -85,7 +85,7 @@ jobs:
     needs: [build-sast, build-sca, build-secrets, build-container, build-iac]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -114,7 +114,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: development
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Deploy de desenvolvimento (substituir pelo deploy do projeto)
         run: echo "Configure aqui o deploy do ambiente de desenvolvimento."
       - uses: actions/setup-python@v5
@@ -152,7 +152,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: homologation
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -181,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Liberação controlada (substituir pelo deploy do projeto)
         run: echo "Configure aqui o deploy de produção com aprovação do environment."
       - uses: actions/setup-python@v5
