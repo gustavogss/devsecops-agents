@@ -86,7 +86,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Instalar framework
@@ -117,7 +117,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Deploy de desenvolvimento (substituir pelo deploy do projeto)
         run: echo "Configure aqui o deploy do ambiente de desenvolvimento."
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Instalar framework
@@ -153,7 +153,7 @@ jobs:
     environment: homologation
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Instalar framework
@@ -184,7 +184,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Liberação controlada (substituir pelo deploy do projeto)
         run: echo "Configure aqui o deploy de produção com aprovação do environment."
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Instalar framework
